@@ -1,5 +1,8 @@
 package com.toy_order_service.orderservice.service;
 
+import com.toy_order_service.orderservice.OrderMapper;
+import com.toy_order_service.orderservice.dto.request.CreateOrderRequestDto;
+import com.toy_order_service.orderservice.dto.response.OrderResponseDto;
 import com.toy_order_service.orderservice.entity.LineItem;
 import com.toy_order_service.orderservice.entity.Order;
 import com.toy_order_service.orderservice.enums.Status;
@@ -22,19 +25,19 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
 
+    private final OrderMapper mapper;
+
     private final Clock clock;
 
-    public Order createOrder(Order newOrder) {
-        var order = new Order(
-                newOrder.getCustomer(),
-                newOrder.getLineItems(),
-                newOrder.getComment(),
-                getSumAmount(newOrder.getLineItems()),
-                Status.NEW,
-                Instant.now(clock)
-        );
+    public OrderResponseDto createOrder(CreateOrderRequestDto newOrder) {
+        var order = mapper.orderDtoToOrder(newOrder);
+        order.setStatus(Status.NEW);
+        order.setCreatedAt(Instant.now(clock));
+        order.setAmount(getSumAmount(order.getLineItems()));
 
-        return orderRepository.save(order);
+        var savedOrder = orderRepository.save(order);
+
+        return mapper.orderToDto(savedOrder);
     }
 
     public Order getOrderById(UUID orderId) {

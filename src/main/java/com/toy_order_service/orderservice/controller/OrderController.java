@@ -1,5 +1,7 @@
 package com.toy_order_service.orderservice.controller;
 
+import com.toy_order_service.orderservice.dto.request.CreateOrderRequestDto;
+import com.toy_order_service.orderservice.dto.response.OrderResponseDto;
 import com.toy_order_service.orderservice.entity.Order;
 import com.toy_order_service.orderservice.service.OrderService;
 import jakarta.validation.Valid;
@@ -27,7 +29,7 @@ public class OrderController {
     private final OrderService orderService;
 
     @PostMapping
-    public ResponseEntity<Order> createOrder(@RequestBody @Valid Order newOrder) {
+    public ResponseEntity<OrderResponseDto> createOrder(@RequestBody @Valid CreateOrderRequestDto newOrder) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(orderService.createOrder(newOrder));
     }
