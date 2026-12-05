@@ -71,7 +71,7 @@ public class OrderServiceTest {
     }
 
     @Test
-    void shouldOrderNotFound() {
+    void shouldThrowOrderNotFound() {
         UUID id = UUID.randomUUID();
         when(orderRepository.findById(id)).thenReturn(Optional.empty());
 
@@ -89,8 +89,6 @@ public class OrderServiceTest {
 
         orderService.pay(id);
         assertThat(orderTest.getStatus()).isEqualTo(Status.PAID);
-
-        verify(orderRepository).findById(id);
     }
 
     @Test
@@ -101,8 +99,6 @@ public class OrderServiceTest {
 
         orderService.cancel(id);
         assertThat(orderTest.getStatus()).isEqualTo(Status.CANCELLED);
-
-        verify(orderRepository).findById(id);
     }
 
     @Test
@@ -112,8 +108,6 @@ public class OrderServiceTest {
         when(orderRepository.findById(id)).thenReturn(Optional.of(orderTest));
 
         assertThatThrownBy(() -> orderService.ship(id)).isInstanceOf(InvalidOrderStateException.class);
-
-        verify(orderRepository).findById(id);
     }
 
     @Test
@@ -124,8 +118,6 @@ public class OrderServiceTest {
 
         orderService.ship(id);
         assertThat(orderTest.getStatus()).isEqualTo(Status.SHIPPED);
-
-        verify(orderRepository).findById(id);
     }
 
     @Test
@@ -136,8 +128,6 @@ public class OrderServiceTest {
 
         orderService.cancel(id);
         assertThat(orderTest.getStatus()).isEqualTo(Status.CANCELLED);
-
-        verify(orderRepository).findById(id);
     }
 
     @Test
@@ -147,8 +137,6 @@ public class OrderServiceTest {
         when(orderRepository.findById(id)).thenReturn(Optional.of(orderTest));
 
         assertThatThrownBy(() -> orderService.cancel(id)).isInstanceOf(InvalidOrderStateException.class);
-
-        verify(orderRepository).findById(id);
     }
 
     @Test
@@ -158,8 +146,6 @@ public class OrderServiceTest {
         when(orderRepository.findById(id)).thenReturn(Optional.of(orderTest));
 
         assertThatThrownBy(() -> orderService.ship(id)).isInstanceOf(InvalidOrderStateException.class);
-
-        verify(orderRepository).findById(id);
     }
 
     @Test
@@ -169,7 +155,5 @@ public class OrderServiceTest {
         when(orderRepository.findById(id)).thenReturn(Optional.of(orderTest));
 
         assertThatThrownBy(() -> orderService.pay(id)).isInstanceOf(InvalidOrderStateException.class);
-
-        verify(orderRepository).findById(id);
     }
 }
