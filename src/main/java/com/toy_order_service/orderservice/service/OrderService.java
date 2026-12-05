@@ -10,9 +10,9 @@ import com.toy_order_service.orderservice.enums.Status;
 import com.toy_order_service.orderservice.exceptions.InvalidOrderStateException;
 import com.toy_order_service.orderservice.exceptions.OrderNotFoundException;
 import com.toy_order_service.orderservice.repository.OrderRepository;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -105,12 +105,11 @@ public class OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException(orderId));
 
-        if (order.getStatus().equals(Status.SHIPPED) || order.getStatus().equals(Status.CANCELLED)) {
-            throw new InvalidOrderStateException(order.getStatus(), Status.CANCELLED);
+        switch (order.getStatus()) {
+            case SHIPPED, CANCELLED -> throw new InvalidOrderStateException(order.getStatus(), Status.SHIPPED);
+            case NEW, PAID -> order.setStatus(Status.CANCELLED);
         }
-        order.setStatus(Status.CANCELLED);
     }
-
 
     private BigDecimal getSumAmount(List<LineItem> lineItems) {
         BigDecimal sum = BigDecimal.ZERO;
