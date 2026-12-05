@@ -1,5 +1,9 @@
 package com.toy_order_service.orderservice.service;
 
+import com.toy_order_service.orderservice.OrderMapper;
+import com.toy_order_service.orderservice.dto.request.CreateOrderRequestDto;
+import com.toy_order_service.orderservice.dto.request.UpdateOrderRequestDto;
+import com.toy_order_service.orderservice.dto.response.OrderResponseDto;
 import com.toy_order_service.orderservice.entity.LineItem;
 import com.toy_order_service.orderservice.entity.Order;
 import com.toy_order_service.orderservice.enums.Status;
@@ -13,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,41 +27,45 @@ public class OrderService {
 
     private final OrderRepository orderRepository;
 
+    private final OrderMapper mapper;
+
     private final Clock clock;
 
-    public Order createOrder(Order newOrder) {
-        var order = new Order(
-                newOrder.getCustomer(),
-                newOrder.getLineItems(),
-                newOrder.getComment(),
-                getSumAmount(newOrder.getLineItems()),
-                Status.NEW,
-                Instant.now(clock)
-        );
+    public OrderResponseDto createOrder(CreateOrderRequestDto newOrder) {
+        var order = mapper.orderDtoToOrder(newOrder);
+        order.setStatus(Status.NEW);
+        order.setCreatedAt(Instant.now(clock));
+        order.setAmount(getSumAmount(order.getLineItems()));
 
-        return orderRepository.save(order);
+        var savedOrder = orderRepository.save(order);
+
+        return mapper.orderToDto(savedOrder);
     }
 
-    public Order getOrderById(UUID orderId) {
-        return orderRepository.findById(orderId)
+    public OrderResponseDto getOrderById(UUID orderId) {
+        var order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException(orderId));
+        return mapper.orderToDto(order);
     }
 
-    public Order updateOrder(UUID orderId, Order orderToUpdate) {
+    public OrderResponseDto updateOrder(UUID orderId, UpdateOrderRequestDto orderToUpdate) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException(orderId));
 
-        order.setStatus(orderToUpdate.getStatus());
-        order.setLineItems(orderToUpdate.getLineItems());
-        order.setAmount(getSumAmount(orderToUpdate.getLineItems()));
-        order.setComment(orderToUpdate.getComment());
-        order.setCustomer(orderToUpdate.getCustomer());
-
-        return orderRepository.save(order);
+        mapper.updateOrderFromDto(orderToUpdate, order);
+        var upadateOrder = orderRepository.save(order);
+        return mapper.orderToDto(upadateOrder);
     }
 
-    public List<Order> getAllOrders() {
-        return orderRepository.findAll();
+    public List<OrderResponseDto> getAllOrders() {
+        List<Order> orderList = orderRepository.findAll();
+        List<OrderResponseDto> orderDtoList = new ArrayList<>();
+
+        for (Order order : orderList) {
+            orderDtoList.add(mapper.orderToDto(order));
+        }
+
+        return orderDtoList;
     }
 
     public void deleteOrderById(UUID orderId) {

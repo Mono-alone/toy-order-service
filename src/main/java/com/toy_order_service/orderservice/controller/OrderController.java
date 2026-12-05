@@ -1,6 +1,8 @@
 package com.toy_order_service.orderservice.controller;
 
-import com.toy_order_service.orderservice.entity.Order;
+import com.toy_order_service.orderservice.dto.request.CreateOrderRequestDto;
+import com.toy_order_service.orderservice.dto.request.UpdateOrderRequestDto;
+import com.toy_order_service.orderservice.dto.response.OrderResponseDto;
 import com.toy_order_service.orderservice.service.OrderService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -27,25 +29,26 @@ public class OrderController {
     private final OrderService orderService;
 
     @PostMapping
-    public ResponseEntity<Order> createOrder(@RequestBody @Valid Order newOrder) {
+    public ResponseEntity<OrderResponseDto> createOrder(@RequestBody @Valid CreateOrderRequestDto newOrder) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(orderService.createOrder(newOrder));
     }
 
     @GetMapping
-    public ResponseEntity<List<Order>> getAllOrders() {
+    public ResponseEntity<List<OrderResponseDto>> getAllOrders() {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(orderService.getAllOrders());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Order> getOrderById(@PathVariable("id") UUID orderId) {
+    public ResponseEntity<OrderResponseDto> getOrderById(@PathVariable("id") UUID orderId) {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(orderService.getOrderById(orderId));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Order> updateOrder(@PathVariable("id") UUID orderId, @RequestBody @Valid Order orderToUpdate) {
+    public ResponseEntity<OrderResponseDto> updateOrder(@PathVariable("id") UUID orderId,
+                                             @RequestBody @Valid UpdateOrderRequestDto orderToUpdate) {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(orderService.updateOrder(orderId, orderToUpdate));
     }
