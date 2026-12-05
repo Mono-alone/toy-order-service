@@ -64,24 +64,24 @@ public class OrderController {
                 .build();
     }
 
-    @PostMapping("/pay/{id}")
+    @PostMapping("/{id}/pay")
     public ResponseEntity<Void> pay(@PathVariable("id") UUID orderId) {
         orderService.pay(orderId);
         return ResponseEntity.status(HttpStatus.OK)
                 .build();
     }
 
-    @PostMapping("/ship/{id}")
+    @PostMapping("/{id}/ship")
     public ResponseEntity<Void> ship(@PathVariable("id") UUID orderId) {
         orderService.ship(orderId);
         return ResponseEntity.status(HttpStatus.OK)
                 .build();
     }
 
-    @PostMapping("/cancel/{id}")
+    @PostMapping("/{id}/cancel")
     public ResponseEntity<Void> cancel(@PathVariable("id") UUID orderId) {
         orderService.cancel(orderId);
-        return ResponseEntity.status(HttpStatus.NO_CONTENT)
+        return ResponseEntity.status(HttpStatus.OK)
                 .build();
     }
 
