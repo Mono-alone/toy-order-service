@@ -1,5 +1,6 @@
 package com.toy_order_service.orderservice.service;
 
+import com.toy_order_service.orderservice.mapper.OrderMapper;
 import com.toy_order_service.orderservice.entity.LineItem;
 import com.toy_order_service.orderservice.entity.Order;
 import com.toy_order_service.orderservice.enums.LineItemType;
@@ -33,11 +34,14 @@ class OrderStatusTransitionTest {
     @Mock
     private OrderRepository orderRepository;
 
+    @Mock
+    private OrderMapper mapper;
+
     private OrderService orderService;
 
     @BeforeEach
     void setUp() {
-        orderService = new OrderService(orderRepository, Clock.fixed(FIXED_TIME, ZoneOffset.UTC));
+        orderService = new OrderService(orderRepository, mapper, Clock.fixed(FIXED_TIME, ZoneOffset.UTC));
     }
 
     private Order givenOrderWithStatus(Status status) {
