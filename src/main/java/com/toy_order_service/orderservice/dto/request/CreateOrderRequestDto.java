@@ -1,7 +1,8 @@
 package com.toy_order_service.orderservice.dto.request;
 
-import com.toy_order_service.orderservice.dto.LineItemDto;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
@@ -12,8 +13,8 @@ public record CreateOrderRequestDto(
         @Size(max = 255)
         String customer,
 
-        @NotNull
-        List<LineItemDto> lineItems,
+        @NotEmpty
+        List<@NotNull @Valid LineItemRequestDto> lineItems,
 
         @Size(max = 500)
         String comment
