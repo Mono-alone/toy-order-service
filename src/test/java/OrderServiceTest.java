@@ -1,3 +1,8 @@
+import com.toy_order_service.orderservice.dto.request.LineItemRequestDto;
+import com.toy_order_service.orderservice.dto.response.LineItemResponseDto;
+import com.toy_order_service.orderservice.mapper.OrderMapper;
+import com.toy_order_service.orderservice.dto.request.CreateOrderRequestDto;
+import com.toy_order_service.orderservice.dto.response.OrderResponseDto;
 import com.toy_order_service.orderservice.entity.LineItem;
 import com.toy_order_service.orderservice.entity.Order;
 import com.toy_order_service.orderservice.enums.LineItemType;
@@ -35,6 +40,9 @@ public class OrderServiceTest {
     @Mock
     private Clock clock;
 
+    @Mock
+    private OrderMapper mapper;
+
     @InjectMocks
     private OrderService orderService;
 
@@ -58,14 +66,32 @@ public class OrderServiceTest {
     @Test
     void shouldCreateOrderSuccessfully() {
         when(clock.instant()).thenReturn(fixedTime);
+        var lineItemRequestDto = new LineItemRequestDto("Laptop1", LineItemType.ELECTRONICS, new BigDecimal("35.50"));
+        var lineItemResponseDto = new LineItemResponseDto(UUID.randomUUID(), "Laptop1", LineItemType.ELECTRONICS, new BigDecimal("35.50"));
+        var listLineItemRequestDto = List.of(lineItemRequestDto);
+        var listLineItemResponseDto = List.of(lineItemResponseDto);
 
-        var orderTest = new Order("Mikhail", listLineItem, "comment", null, null, null);
+        var orderTest = new CreateOrderRequestDto("Mikhail", listLineItemRequestDto, "comment");
+        var testResponseDto = new OrderResponseDto(
+                UUID.randomUUID(),
+                Status.NEW,
+                "Mikhail",
+                "comment",
+                new BigDecimal("35.50"),
+                listLineItemResponseDto,
+                fixedTime);
+        var order = new Order("Mikhail", listLineItem, "comment", null, null, null);
+
+        when(mapper.orderDtoToOrder(any(CreateOrderRequestDto.class))).thenReturn(order);
+        when(mapper.orderToDto(any(Order.class))).thenReturn(testResponseDto);
         when(orderRepository.save(any(Order.class))).thenAnswer(invocationOnMock -> invocationOnMock.getArgument(0));
-        Order result = orderService.createOrder(orderTest);
 
-        assertThat(result.getStatus()).isEqualTo(Status.NEW);
-        assertThat(result.getCustomer()).isEqualTo(orderTest.getCustomer());
-        assertThat(result.getCreatedAt()).isEqualTo(fixedTime);
+        OrderResponseDto result = orderService.createOrder(orderTest);
+
+        assertThat(result.status()).isEqualTo(Status.NEW);
+        assertThat(result.customer()).isEqualTo(orderTest.customer());
+        assertThat(result.comment()).isEqualTo(orderTest.comment());
+        assertThat(result.createdAt()).isEqualTo(fixedTime);
 
         verify(orderRepository).save(any(Order.class));
     }
