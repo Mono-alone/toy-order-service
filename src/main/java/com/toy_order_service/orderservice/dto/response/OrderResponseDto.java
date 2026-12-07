@@ -1,6 +1,5 @@
 package com.toy_order_service.orderservice.dto.response;
 
-import com.toy_order_service.orderservice.dto.LineItemDto;
 import com.toy_order_service.orderservice.enums.Status;
 
 import java.math.BigDecimal;
@@ -14,7 +13,7 @@ public record OrderResponseDto(
         String customer,
         String comment,
         BigDecimal amount,
-        List<LineItemDto> lineItems,
+        List<LineItemResponseDto> lineItems,
         Instant createdAt
 ) {
 }

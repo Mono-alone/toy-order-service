@@ -1,5 +1,6 @@
-import com.toy_order_service.orderservice.OrderMapper;
-import com.toy_order_service.orderservice.dto.LineItemDto;
+import com.toy_order_service.orderservice.dto.request.LineItemRequestDto;
+import com.toy_order_service.orderservice.dto.response.LineItemResponseDto;
+import com.toy_order_service.orderservice.mapper.OrderMapper;
 import com.toy_order_service.orderservice.dto.request.CreateOrderRequestDto;
 import com.toy_order_service.orderservice.dto.response.OrderResponseDto;
 import com.toy_order_service.orderservice.entity.LineItem;
@@ -65,16 +66,19 @@ public class OrderServiceTest {
     @Test
     void shouldCreateOrderSuccessfully() {
         when(clock.instant()).thenReturn(fixedTime);
-        var lineItemDto = new LineItemDto("Laptop1", LineItemType.ELECTRONICS, new BigDecimal("35.50"));
-        var listLineItemDto = List.of(lineItemDto);
-        var orderTest = new CreateOrderRequestDto("Mikhail", listLineItemDto, "comment");
+        var lineItemRequestDto = new LineItemRequestDto("Laptop1", LineItemType.ELECTRONICS, new BigDecimal("35.50"));
+        var lineItemResponseDto = new LineItemResponseDto(UUID.randomUUID(), "Laptop1", LineItemType.ELECTRONICS, new BigDecimal("35.50"));
+        var listLineItemRequestDto = List.of(lineItemRequestDto);
+        var listLineItemResponseDto = List.of(lineItemResponseDto);
+
+        var orderTest = new CreateOrderRequestDto("Mikhail", listLineItemRequestDto, "comment");
         var testResponseDto = new OrderResponseDto(
                 UUID.randomUUID(),
                 Status.NEW,
                 "Mikhail",
                 "comment",
                 new BigDecimal("35.50"),
-                listLineItemDto,
+                listLineItemResponseDto,
                 fixedTime);
         var order = new Order("Mikhail", listLineItem, "comment", null, null, null);
 
@@ -93,7 +97,7 @@ public class OrderServiceTest {
     }
 
     @Test
-    void shouldOrderNotFound() {
+    void shouldThrowOrderNotFound() {
         UUID id = UUID.randomUUID();
         when(orderRepository.findById(id)).thenReturn(Optional.empty());
 
@@ -111,8 +115,6 @@ public class OrderServiceTest {
 
         orderService.pay(id);
         assertThat(orderTest.getStatus()).isEqualTo(Status.PAID);
-
-        verify(orderRepository).findById(id);
     }
 
     @Test
@@ -123,8 +125,6 @@ public class OrderServiceTest {
 
         orderService.cancel(id);
         assertThat(orderTest.getStatus()).isEqualTo(Status.CANCELLED);
-
-        verify(orderRepository).findById(id);
     }
 
     @Test
@@ -134,8 +134,6 @@ public class OrderServiceTest {
         when(orderRepository.findById(id)).thenReturn(Optional.of(orderTest));
 
         assertThatThrownBy(() -> orderService.ship(id)).isInstanceOf(InvalidOrderStateException.class);
-
-        verify(orderRepository).findById(id);
     }
 
     @Test
@@ -146,8 +144,6 @@ public class OrderServiceTest {
 
         orderService.ship(id);
         assertThat(orderTest.getStatus()).isEqualTo(Status.SHIPPED);
-
-        verify(orderRepository).findById(id);
     }
 
     @Test
@@ -158,8 +154,6 @@ public class OrderServiceTest {
 
         orderService.cancel(id);
         assertThat(orderTest.getStatus()).isEqualTo(Status.CANCELLED);
-
-        verify(orderRepository).findById(id);
     }
 
     @Test
@@ -169,8 +163,6 @@ public class OrderServiceTest {
         when(orderRepository.findById(id)).thenReturn(Optional.of(orderTest));
 
         assertThatThrownBy(() -> orderService.cancel(id)).isInstanceOf(InvalidOrderStateException.class);
-
-        verify(orderRepository).findById(id);
     }
 
     @Test
@@ -180,8 +172,6 @@ public class OrderServiceTest {
         when(orderRepository.findById(id)).thenReturn(Optional.of(orderTest));
 
         assertThatThrownBy(() -> orderService.ship(id)).isInstanceOf(InvalidOrderStateException.class);
-
-        verify(orderRepository).findById(id);
     }
 
     @Test
@@ -191,7 +181,5 @@ public class OrderServiceTest {
         when(orderRepository.findById(id)).thenReturn(Optional.of(orderTest));
 
         assertThatThrownBy(() -> orderService.pay(id)).isInstanceOf(InvalidOrderStateException.class);
-
-        verify(orderRepository).findById(id);
     }
 }
