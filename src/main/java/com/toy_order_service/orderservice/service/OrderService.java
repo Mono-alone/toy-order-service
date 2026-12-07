@@ -106,7 +106,7 @@ public class OrderService {
                 .orElseThrow(() -> new OrderNotFoundException(orderId));
 
         switch (order.getStatus()) {
-            case SHIPPED, CANCELLED -> throw new InvalidOrderStateException(order.getStatus(), Status.SHIPPED);
+            case SHIPPED, CANCELLED -> throw new InvalidOrderStateException(order.getStatus(), Status.CANCELLED);
             case NEW, PAID -> order.setStatus(Status.CANCELLED);
         }
     }
