@@ -1,6 +1,6 @@
 package com.toy_order_service.orderservice.service;
 
-import com.toy_order_service.orderservice.OrderMapper;
+import com.toy_order_service.orderservice.mapper.OrderMapper;
 import com.toy_order_service.orderservice.dto.request.CreateOrderRequestDto;
 import com.toy_order_service.orderservice.dto.request.UpdateOrderRequestDto;
 import com.toy_order_service.orderservice.dto.response.OrderResponseDto;
